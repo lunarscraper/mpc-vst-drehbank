@@ -1,0 +1,30 @@
+name: VST release (draft)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, e.g. 0.1.0
+        required: true
+        default: 0.1.0
+      dry_run:
+        description: Build only (zip + skin previews as run artifacts), no draft release
+        type: boolean
+        default: true
+
+jobs:
+  drehbank:
+    uses: open-mpc/mpc-vst-plugins/.github/workflows/vst-release.yml@8e266cec8abd3d780e331404209c3e8b8f699c5c
+    permissions:
+      contents: write
+    with:
+      tag: drehbank-vst-v${{ inputs.version }}
+      version: ${{ inputs.version }}
+      tools_ref: 8e266cec8abd3d780e331404209c3e8b8f699c5c
+      vst_dir: vst
+      build: bash vst/build.sh
+      host_test: bash vst/test.sh
+      plugin_id: drehbank
+      license: MIT
+      about: Drehbank (insert effect) - a dual-filter filterbank in the manner of the Sherman Filterbank 2 - two resonant multimode filters (LP/BP/HP/notch/peak) that scream at full resonance, serial or parallel, harmonic link, audio-rate FM and AM, ADSR triggered by the input level, MIDI notes or the LFO, envelope follower, tempo-synced LFO, hi boost/cut, MIDI CC control; 32 preset slots.
+      dry_run: ${{ inputs.dry_run }}
