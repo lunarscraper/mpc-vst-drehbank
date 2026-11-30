@@ -322,7 +322,6 @@ public:
             std::snprintf(b, sizeof b, "%s", slotTitle(n).c_str());
             break;
         }
-        case kLoad: case kSave: b[0] = 0; break;
         case kMix: case kReso1: case kReso2: case kSustain: case kVca: case kFm: case kAm:
             std::snprintf(b, sizeof b, "%d %%", (int)std::lround(v)); break;
         default: return false;
