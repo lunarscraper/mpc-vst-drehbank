@@ -1,0 +1,60 @@
+{
+  "kit": { "theme": "mono", "accent": "ff2f7de1" },
+  "qlinkGroups": "rows",
+  "style": { "background": "ffc3c8ce", "accent": "ff2f7de1", "text": "ff111316", "muted": "ff3a4048" },
+  "pages": [
+    { "name": "FILTER", "background": "bg_filter.png",
+      "controls": [
+        { "param": "Freq 1", "widget": "knob" },
+        { "param": "Reso 1", "widget": "knob" },
+        { "param": "Shape 1", "widget": "knob", "polarity": "unipolar" },
+        { "param": "-B 1", "widget": "knob", "polarity": "unipolar" },
+        { "param": "Freq 2", "widget": "knob" },
+        { "param": "Reso 2", "widget": "knob" },
+        { "param": "Shape 2", "widget": "knob", "polarity": "unipolar" },
+        { "param": "-B 2", "widget": "knob", "polarity": "unipolar" },
+        { "param": "Harmonics", "widget": "knob", "overlay": "menu" },
+        { "param": "Routing", "widget": "switch" },
+        { "param": "X-Mix", "widget": "fader" },
+        { "param": "Stereo", "widget": "switch" },
+        { "param": "Input", "widget": "knob" },
+        { "param": "Drive", "widget": "knob" },
+        { "param": "Mix", "widget": "fader" },
+        { "param": "Output", "widget": "fader", "polarity": "unipolar" }
+      ] },
+    { "name": "ENV LFO", "background": "bg_envlfo.png",
+      "controls": [
+        { "param": "Trigger", "widget": "switch" },
+        { "param": "Sense", "widget": "knob" },
+        { "param": "Env > F1", "widget": "knob", "polarity": "bipolar" },
+        { "param": "Env > F2", "widget": "knob", "polarity": "bipolar" },
+        { "param": "Attack", "widget": "fader" },
+        { "param": "Decay", "widget": "fader" },
+        { "param": "Sustain", "widget": "fader" },
+        { "param": "Release", "widget": "fader" },
+        { "param": "LFO Rate", "widget": "knob" },
+        { "param": "LFO Sync", "widget": "knob", "overlay": "menu" },
+        { "param": "LFO Shape", "widget": "knob", "overlay": "menu" },
+        { "param": "LFO Retrig", "widget": "switch" },
+        { "param": "LFO > F1", "widget": "knob", "polarity": "bipolar" },
+        { "param": "LFO > F2", "widget": "knob", "polarity": "bipolar" },
+        { "param": "Env > VCA", "widget": "fader" }
+      ] },
+    { "name": "MOD", "background": "bg_mod.png",
+      "controls": [
+        { "param": "FM", "widget": "knob" },
+        { "param": "FM Source", "widget": "switch" },
+        { "param": "AM", "widget": "knob" },
+        { "param": "AM Source", "widget": "switch" },
+        { "param": "Hi Boost", "widget": "switch" },
+        { "param": "Key Track", "widget": "switch" },
+        { "param": "Control Ch", "widget": "knob", "overlay": "menu" }
+      ] },
+    { "name": "PRESET", "background": "bg_preset.png",
+      "controls": [
+        { "param": "Preset", "widget": "knob" },
+        { "param": "Load", "widget": "switch" },
+        { "param": "Save", "widget": "switch" }
+      ] }
+  ]
+}

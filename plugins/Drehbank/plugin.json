@@ -1,0 +1,26 @@
+{
+  "name": "Drehbank",
+  "manufacturer": "lunarscraper",
+  "version": "0.1.0",
+  "format": "vst2",
+  "kind": "effect",
+  "uid": "Drbk",
+  "numInputs": 2,
+  "numOutputs": 2,
+  "category": "Effect",
+  "shortName": "Drehbank",
+  "knobs": [
+    { "parameter": 1, "label": "Freq" },
+    { "parameter": 2, "label": "Reso" },
+    { "parameter": 15, "label": "Mix" }
+  ],
+  "shiftKnobs": [
+    { "parameter": 3, "label": "Shape" },
+    { "parameter": 14, "label": "Drive" },
+    { "parameter": 18, "label": "Env" }
+  ],
+  "file32": "VST/drehbank-arm32.so",
+  "file64": "VST/drehbank-arm64.so",
+  "description": "Dual-filter filterbank in the manner of the Sherman Filterbank 2: two screaming multimode filters with stepless L-B-H and -B/-B+LH fades, serial or parallel, harmonic link, audio-rate FM and AM, input-triggered envelope, synced LFO, drive, true stereo; own MIDI port Control In; 32 preset slots.",
+  "license": "MIT"
+}

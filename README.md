@@ -1,55 +1,70 @@
 # mpc-vst-drehbank
 
-Drehbank: a dual-filter **filterbank in the manner of the Sherman Filterbank 2** as a VST2 **insert effect** for the
-Akai MPC OS plugin host (Force, MPC Live/One/X/Key). Its controls follow Peter Geirnaert's free SynthEdit study
-"Freqrush Filterbank" (2008, CC BY-SA 3.0); the skin is silver like that panel. A new implementation in C++: none of the
-SynthEdit project is used, only the idea. Not an emulation of the hardware circuit. Sherman Filterbank is a trademark
-of Sherman Productions (design: Herman Gillis); no affiliation.
+**Drehbank** ist eine Filterbank nach Art der Sherman Filterbank 2, als Insert-Effekt für MPC OS 3.10.1 und neuer
+(Force, MPC Live/One/X/Key). Gebaut mit Akais **MPC Plugin SDK 1.1** und gepackt mit den Release-Werkzeugen von
+[open-mpc/mpc-vst-plugins](https://github.com/open-mpc/mpc-vst-plugins).
 
-Signal path (`vst/drehbank_core.h`), per side:
+Die Regler folgen Peter Geirnaerts SynthEdit-Studie „Freqrush Filterbank“ (2008, CC BY-SA 3.0). Das stufenlose
+Überblenden folgt dem Pure-Data-Patch „AS_SFB v0.1“. Der Code ist ein eigener Neubau in C++, kein Code-Port und keine
+Emulation der Hardware-Schaltung. Sherman Filterbank ist eine Marke von Sherman Productions (Entwurf: Herman Gillis).
+Es besteht keine Verbindung dazu.
 
-input -> **INPUT** (0..+36 dB) -> **HI BOOST/CUT** -> soft clip -> **filter 1** -> **filter 2** (SER) or both from
-the input (PAR) -> **X-MIX** F1..F2 -> **AM** -> **ENV > VCA** -> **DRIVE** (0..+30 dB into a clipper at +-0.9, as in the Pd patch) -> **OUTPUT** -> **MIX**
-with the dry signal.
+## Klangweg
 
-**STEREO** (page BANK): **STEREO** (start value) = left and right each through their own pair of filters - the stereo
-image of the synth stays; envelope, LFO and trigger are shared, so both sides move together. **MONO** = (L+R)/2 through
-one pair, the same on both sides, like the hardware (half the CPU). **SPLIT** = (L+R)/2, filter 1 left, filter 2 right.
+Pro Seite (`plugins/Drehbank/src/drehbank_core.h`):
 
-## Pages
+Eingang → **INPUT** (0 bis +36 dB) → **HI BOOST/CUT** → Sättigung → **Filter 1** → **Filter 2** (SER) oder beide parallel
+vom Eingang (PAR) → **X-MIX** F1/F2 → **AM** → **ENV > VCA** → **DRIVE** (bis +30 dB in einen Clipper bei ±0,9)
+→ **OUTPUT** → **MIX** mit dem trockenen Signal.
 
-- **FILTER**: per filter FREQ, RESO, **SHAPE L-B-H** (fades without steps from low pass through band pass to high pass,
-  the original's "L - B - H" knob; the readout shows e.g. "LP>BP 40") and **-B / -B+LH** (the original's second knob:
-  fades on from that shape to **-B**, the band inverted - with MIX 50 a notch against the dry signal - and to **-B+LH**,
-  L+H-B: at low resonance an all-pass, so with MIX 50 a phaser notch, with resonance a phasey peak). Both fades are
-  equal-power, as in the Pure Data patch "AS_SFB v0.1", so the level doesn't dip between the outputs.
-  RESO 100 lets a filter ring by itself at a fixed level (the Sherman scream) - it never runs away.
-- **BANK**: HARMONICS (FREE, or filter 2 = filter 1 x EQUAL, 1.5, 2, 3 ... 9, 16 - FREQ 2 then shows the link),
-  ROUTING SER/PAR, X-MIX, STEREO (MONO, STEREO, SPLIT), INPUT, DRIVE, MIX, OUTPUT.
-- **MOD**: FM with FM SOURCE (INPUT = the signal itself sweeps the filters at audio rate, F1 = filter 1's output
-  modulates filter 2, NOISE), AM with AM SOURCE (LFO = tremolo, F1 / INPUT = ring modulation), LFO > F1, LFO > F2,
-  ENV > VCA.
-- **LFO**: RATE (0.05..50 Hz), SYNC (FREE, 4 BAR ... 1/32, triplets - locked to the Force's song position while it
-  plays), SHAPE (SINE, TRI, SAW, RAMP, SQUARE, S&H), RETRIG (free LFO restarts on each envelope trigger).
-- **ENV**: TRIGGER, SENSE, ENV > F1, ENV > F2 and the ADSR. TRIGGER:
-  - INPUT: the input level crosses the SENSE threshold (-6 .. -60 dB): a kick or a synth note fires the ADSR
-  - MIDI: notes on CONTROL CH (see below)
-  - LFO: every LFO cycle (with SYNC = a tempo gate)
-  - FOLLOW: an envelope follower instead of the ADSR (ATTACK/RELEASE = its times, SENSE = its gain)
-- **SETUP**: CONTROL CH, KEY TRACK (OFF, HALF, FULL: MIDI notes move both filters, C3 = no shift), HI BOOST/CUT (CUT, FLAT, BOOST).
-- **PRESET**: 32 slots, also in the Force's PRESET list. PRESET picks, LOAD loads, SAVE stores. The bank is one text
-  file `drehbank_presets.txt` next to the plugin folder (shared by all instances and projects). Slots 1-20 hold factory
-  sounds until SAVE overwrites them. A preset never changes CONTROL CH.
+- **Filter:** Zustandsvariablen-Filter. **SHAPE** blendet stufenlos von Tiefpass über Bandpass zu Hochpass.
+  **-B** blendet weiter zum umgedrehten Band (mit MIX 50 eine Kerbe) und zu **-B+LH** (L+H−B: mit MIX 50 ein
+  Phaser, mit Resonanz eine phasige Spitze). RESO 100 pfeift von selbst, aber nur bis zu einem festen Pegel.
+- **STEREO:** STEREO (Standard) = links und rechts mit je eigenem Filterpaar, das Stereobild bleibt erhalten.
+  MONO = wie das Original, halbe Rechenlast. SPLIT = Filter 1 links, Filter 2 rechts.
+- **Hüllkurve:** ADSR, ausgelöst vom Eingangspegel (TRIGGER INPUT, Schwelle mit SENSE), von MIDI-Noten oder vom LFO.
+  Alternativ FOLLOW, ein Envelope Follower.
+- **LFO:** frei laufend oder synchron zum Song (4 Takte bis 1/32, Triolen). Formen SINE, TRI, SAW, RAMP, SQUARE, S&H.
+- **Modulation:** FM im Audiobereich (Quelle Eingang, Filter 1 oder Rauschen), AM als Tremolo oder Ringmodulation,
+  HARMONICS koppelt Filter 2 an Filter 1 (FREE oder Verhältnis 1:1 bis 16:1), KEY TRACK.
 
-## MIDI: the port "Control In"
+## Seiten
 
-An insert effect gets no notes from MPC. Drehbank opens its own ALSA port: client **Drehbank** (a second instance
-"Drehbank 2" ...), port **Control In**. It subscribes itself to every hardware MIDI input (also ones plugged in later),
-and a MIDI track can pick it as its output port (as with Oneiroi FX / V-Filter). Only CONTROL CH counts
-(OFF, 1-16, start **11**: clear of V-Filter on 12 and the sequencers on 13-16).
+Jede Seite hat bis zu vier Reihen mit je vier Reglern. Eine Reihe ist eine Q-Link-Gruppe.
 
-- **Notes**: trigger the envelope (TRIGGER = MIDI) and drive KEY TRACK. Timing is per audio block (a few ms).
-- **CCs** (0..127 over the whole range, lists take the nearest option):
+| Seite | Reihe 1 | Reihe 2 | Reihe 3 | Reihe 4 |
+|---|---|---|---|---|
+| FILTER | Filter 1: Freq, Reso, Shape, -B | Filter 2: Freq, Reso, Shape, -B | Bank: Harmonics, Routing, X-Mix, Stereo | Pegel: Input, Drive, Mix, Output |
+| ENV LFO | Trigger, Sense, Env > F1, Env > F2 | Attack, Decay, Sustain, Release | LFO Rate, LFO Sync, LFO Shape, LFO Retrig | LFO > F1, LFO > F2, Env > VCA |
+| MOD | FM, FM Source, AM, AM Source | Hi Boost, Key Track, Control Ch | | |
+| PRESET | Preset, Load, Save | | | |
+
+Die Bedienelemente erzeugt der SDK-Generator aus `plugins/Drehbank/ui.json`: schwarze Knöpfe mit blauem Bogen auf
+gebürstetem Silber. Die Hintergründe mit den Reihentiteln (`plugins/Drehbank/assets/`) zeichnet
+`tools/make_backgrounds.py` (Pillow). Schrift- und Knopfgrößen gibt der SDK-Generator fest vor.
+
+## Presets
+
+- Die **Preset-Liste der Force** zeigt 33 Einträge. „- aktuell -“ ändert nichts (die Force wählt beim Laden Eintrag 0).
+  Dann folgen die Plätze **01 bis 32**. Die Plätze 01 bis 20 enthalten Werkspresets, bis du sie mit SAVE überschreibst.
+- Auf der Seite **PRESET**: PRESET wählt den Platz, LOAD lädt ihn, SAVE speichert den aktuellen Klang dorthin.
+- Gespeichert wird in `<Plugin-Ordner>/UserBank/drehbank_presets.txt`. Beim Update bleibt der Ordner erhalten, solange
+  du den Plugin-Ordner nicht vorher löschst.
+- Ein Preset ändert nie CONTROL CH. Ein Projekt behält beim Laden seine eigenen Einstellungen.
+
+Werkspresets: INIT SWEEP, SENSE WAH, ACID SCREAM, TALKING TWINS, SINGING HARMONICS, FM SCREAMER, CROSS FM METAL,
+RING DRONE, TEMPO GATE 16, TRANCE GATE 8, SLOW SWEEP 4 BAR, S&H BLIPS, PHASE NOTCH, DRUM CRUSH, TELEPHONE, FOLLOW WAH,
+MIDI TRACK LEAD (braucht Noten an Control In), HI CUT SUB, AM TREMOLO, NOISE FM GRIT.
+
+## MIDI: der Port „Control In“
+
+Ein Insert-Effekt bekommt von der MPC-Software kein MIDI. Die Drehbank öffnet deshalb einen eigenen ALSA-Port:
+Client **Drehbank** (eine zweite Instanz heißt „Drehbank 2“ usw.), Port **Control In**. Eine MIDI-Spur kann ihn als
+Ausgang wählen. Außerdem hört der Port automatisch auf alle angeschlossenen MIDI-Controller. Es zählt nur der Kanal
+**CONTROL CH** (Seite MOD; Standard 11, damit er nicht mit V-Filter auf 12 und den Sequencern auf 13 bis 16 kollidiert).
+
+- **Noten** lösen die Hüllkurve aus (TRIGGER = MIDI) und verschieben die Filter (KEY TRACK, C3 = keine Verschiebung).
+- **CCs** stellen die Regler (0 bis 127 über den ganzen Bereich, Listen springen zur nächsten Option):
 
 | CC | | CC | | CC | |
 |---|---|---|---|---|---|
@@ -58,25 +73,44 @@ and a MIDI track can pick it as its output port (as with Oneiroi FX / V-Filter).
 | 22 | Shape 1 | 32 | Output | 50 | LFO Rate |
 | 23 | Freq 2 | 33 | Stereo | 51 | LFO Sync |
 | 24 | Reso 2 | 34 | Env > VCA | 52 | LFO Shape |
-| 25 | Shape 2 | 40 | FM | 53 | LFO Retrig |
-| 26 | Harmonics | 41 | FM Source | 54 | Attack |
-| 27 | Routing | 42 | AM | 55 | Decay |
-| 28 | Input | 43 | AM Source | 56 | Sustain |
-| 29 | Hi Boost | 44 | Env > F1 | 57 | Release |
-| 35 | -B 1 | 36 | -B 2 | 37 | Drive |
-| | | 45 | Env > F2 | 58 / 59 / 60 | Trigger / Sense / Key Track |
+| 25 | Shape 2 | 35 | -B 1 | 53 | LFO Retrig |
+| 26 | Harmonics | 36 | -B 2 | 54–57 | Attack, Decay, Sustain, Release |
+| 27 | Routing | 37 | Drive | 58 | Trigger |
+| 28 | Input | 40–43 | FM, FM Source, AM, AM Source | 59 | Sense |
+| 29 | Hi Boost | 44, 45 | Env > F1, Env > F2 | 60 | Key Track |
 
-## Factory presets
+`libasound` wird erst beim Start geladen (dlopen), deshalb braucht der SDK-Build keine ALSA-Bibliothek. Fehlt ALSA,
+läuft die Drehbank ohne den Port.
 
-INIT SWEEP, SENSE WAH, ACID SCREAM, TALKING TWINS, SINGING HARMONICS, FM SCREAMER, CROSS FM METAL, RING DRONE,
-TEMPO GATE 16, TRANCE GATE 8, SLOW SWEEP 4 BAR, S&H BLIPS, PHASE NOTCH, DRUM CRUSH, TELEPHONE, FOLLOW WAH,
-MIDI TRACK LEAD (needs notes on Control In), HI CUT SUB, AM TREMOLO, NOISE FM GRIT.
+## Bauen
 
-## Build
+GitHub Actions, Workflow **„VST release (draft)“** (Run workflow): Version `0.1.0`, `dry_run` an.
 
-GitHub Actions: "VST release (draft)" (workflow_dispatch), version 0.1.0, `dry_run` on = zip and skin previews as run
-artifacts. Locally: `MPC_VST=../mpc-vst-plugins bash vst/build.sh && bash vst/test.sh` (docker).
-`vst/test.sh`: offline x86 test with ASan/UBSan (filters, resonance bounded, triggers, Control In notes and CCs, synced
-LFO, parameter-0 toggle, programs, SAVE/LOAD, chunk, stress run over every preset) and a CPU benchmark.
+1. Zuerst läuft der Offline-Test (`tests/run.sh`).
+2. Dann baut Akais SDK 1.1 das Plugin für 32 und 64 Bit, erzeugt den Skin und prüft den Ordner.
+3. Die Release-Werkzeuge von open-mpc packen die ZIPs. Bei `dry_run` liegen sie unter den Artefakten des Laufs.
 
-MIT license.
+Der Workflow holt das SDK 1.1 direkt von Akai (Commit im Workflow festgeschrieben). Open MPC selbst nutzt noch eine
+ältere SDK-Version, deren Generator keine Reihen-Gruppen und keine Seitenhintergründe kennt. Sobald Open MPC auf 1.1
+umstellt, kann der Workflow wieder dessen fertigen Release-Workflow verwenden.
+
+Für die Force brauchst du die ZIP, deren Name auf **`-mpc-sdk.zip`** endet. Sie enthält den fertigen Ordner
+`lunarscraper - VST - Drehbank`.
+
+Lokal: `SDK=<Pfad zu mpc-plugin-builder-sdk> bash tests/run.sh` (braucht g++).
+
+## Installieren auf der Force (MPC OS 3.10.1)
+
+1. Auf der Force: Preferences → Enhancements → **External Plugin Support** einschalten (einmalig).
+2. Die `-mpc-sdk.zip` am PC entpacken.
+3. Den Ordner `lunarscraper - VST - Drehbank` per WinSCP nach `/media/Volume/VST2 Plugins/` kopieren
+   (Laufwerk „Volume“ der Force).
+4. Die Force neu starten. Die Drehbank steht dann als Insert-Effekt unter den externen VST-Plugins.
+
+Bei einem Update den neuen Ordner über den alten kopieren, nicht vorher löschen: so bleiben die gespeicherten Presets
+in `UserBank/` erhalten.
+
+Wie jeder Effekt aus dem SDK läuft die Drehbank auch auf einem MPC Sample als Knob FX (Freq, Reso, Mix; mit Shift
+Shape, Drive, Env).
+
+MIT-Lizenz.
