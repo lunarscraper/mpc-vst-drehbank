@@ -1,0 +1,26 @@
+name: Offline test
+
+# tests/run.sh: the plugin built natively against the same pinned SDK framework, run under ASan/UBSan
+# (filters, triggers, Control In notes and CCs, presets, state), then a CPU benchmark.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check out Akai's MPC Plugin SDK 1.1
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          repository: inmusic-software/mpc-plugin-builder-sdk
+          ref: c2a720c87dd68cec2d95fe0382099f9b279c3707
+          path: sdk
+      - name: Test
+        run: SDK=sdk bash tests/run.sh

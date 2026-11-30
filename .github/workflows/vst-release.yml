@@ -1,30 +1,107 @@
 name: VST release (draft)
 
+# Builds the Drehbank with Akai's MPC Plugin SDK 1.1 (inmusic-software/mpc-plugin-builder-sdk, pinned below) and packages
+# it with open-mpc's release tools (tools/sdk_release.py + tools/sdk_zip.py, pinned below). The same steps as open-mpc's
+# reusable vst-release.yml with sdk_project, but with SDK 1.1: open-mpc still pins SDK febd2ca, whose ui.json generator
+# has no "qlinkGroups" and no page backgrounds. Back to open-mpc's reusable workflow once its pin reaches SDK 1.1.
+# dry_run on: the zips are this run's artifacts ("...-mpc-sdk.zip" = the folder for "VST2 Plugins"); off: a draft release.
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version, e.g. 0.1.0
+        description: Version, e.g. 0.1.0 (keep it equal to plugins/Drehbank/plugin.json "version")
         required: true
         default: 0.1.0
       dry_run:
-        description: Build only (zip + skin previews as run artifacts), no draft release
+        description: Build only (zips as run artifacts), no draft release
         type: boolean
         default: true
 
+env:
+  SDK_REF: c2a720c87dd68cec2d95fe0382099f9b279c3707   # MPC Plugin SDK 1.1
+  HUB_REF: ae79864450f820d5af8d365cce976b0a6c7fdfb6   # open-mpc/mpc-vst-plugins (release tools)
+  PROJECT: plugins/Drehbank
+  PLUGIN_ID: drehbank
+  LICENSE_ID: MIT
+  ABOUT: Drehbank (insert effect) - a dual-filter filterbank in the manner of the Sherman Filterbank 2 - two screaming multimode filters with stepless L-B-H and -B/-B+LH fades, serial or parallel, harmonic link, audio-rate FM and AM, input-triggered envelope, synced LFO, drive, true stereo; own MIDI port Control In; 32 preset slots.
+
 jobs:
-  drehbank:
-    uses: open-mpc/mpc-vst-plugins/.github/workflows/vst-release.yml@8e266cec8abd3d780e331404209c3e8b8f699c5c
+  test:
+    uses: ./.github/workflows/test.yml
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
     permissions:
       contents: write
-    with:
-      tag: drehbank-vst-v${{ inputs.version }}
-      version: ${{ inputs.version }}
-      tools_ref: 8e266cec8abd3d780e331404209c3e8b8f699c5c
-      vst_dir: vst
-      build: bash vst/build.sh
-      host_test: bash vst/test.sh
-      plugin_id: drehbank
-      license: MIT
-      about: Drehbank (insert effect) - a dual-filter filterbank in the manner of the Sherman Filterbank 2 - two resonant multimode filters (LP/BP/HP/notch/peak) that scream at full resonance, serial or parallel, harmonic link, audio-rate FM and AM, ADSR triggered by the input level, MIDI notes or the LFO, envelope follower, tempo-synced LFO, hi boost/cut, MIDI CC control; 32 preset slots.
-      dry_run: ${{ inputs.dry_run }}
+    env:
+      TAG: drehbank-vst-v${{ inputs.version }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: Refuse to touch a published release
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          state=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+                    --jq ".[] | select(.tag_name == \"$TAG\") | if .draft then \"draft\" else \"published\" end" | head -1)
+          echo "existing release for $TAG: ${state:-none}"
+          if [ "$state" = published ]; then echo "::error::$TAG is already published - bump the version"; exit 1; fi
+
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false, path: port }
+      - name: Check out Akai's MPC Plugin SDK
+        uses: actions/checkout@v4
+        with: { persist-credentials: false, repository: inmusic-software/mpc-plugin-builder-sdk, ref: "${{ env.SDK_REF }}", path: sdk }
+      - name: Check out open-mpc's release tools
+        uses: actions/checkout@v4
+        with: { persist-credentials: false, repository: open-mpc/mpc-vst-plugins, ref: "${{ env.HUB_REF }}", path: hub }
+
+      - name: Check the version
+        working-directory: port
+        run: |
+          v=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$PROJECT/plugin.json")
+          [ "$v" = "$VERSION" ] || { echo "::error::plugin.json says $v, the run says $VERSION"; exit 1; }
+
+      - name: Install Pillow
+        run: python3 -m pip install --quiet pillow
+
+      - name: Build with the SDK (zig downloads itself; native + arm32 + arm64, skin, validate)
+        working-directory: port
+        run: python3 "$GITHUB_WORKSPACE/sdk/tools/build.py" "$PROJECT" --target all
+
+      - name: Package (per-build zips with installer, and the one-folder SDK zip)
+        id: pkg
+        working-directory: port
+        run: |
+          folders=("$PROJECT"/build/*" - VST - "*/)
+          [ ${#folders[@]} = 1 ] && [ -d "${folders[0]}" ] || { echo "::error::expected one '<maker> - VST - <name>' folder in $PROJECT/build"; exit 1; }
+          folder="${folders[0]%/}"
+          python3 "$GITHUB_WORKSPACE/hub/tools/sdk_release.py" "$folder" --version "$VERSION" --repo "$GITHUB_REPOSITORY" \
+            --id "$PLUGIN_ID" --license "$LICENSE_ID" -o "$GITHUB_WORKSPACE/dist" -- --about "$ABOUT" --user-data UserBank
+          builds=$(ls "$GITHUB_WORKSPACE"/dist/*-mpc-armv7.zip "$GITHUB_WORKSPACE"/dist/*-mpc-aarch64.zip 2>/dev/null | tr '\n' ' ')
+          base=$(basename "$(ls "$GITHUB_WORKSPACE"/dist/*-mpc-armv7.zip | head -1)" | sed 's/-mpc-armv7\.zip$//')
+          python3 "$GITHUB_WORKSPACE/hub/tools/sdk_zip.py" "$GITHUB_WORKSPACE/dist/$base-mpc-sdk.zip" $builds
+          for z in "$GITHUB_WORKSPACE"/dist/*.zip; do python3 "$GITHUB_WORKSPACE/hub/tools/catalog_check.py" "$z" || echo "::warning::catalog_check: $z"; done
+          echo "zips=$(ls "$GITHUB_WORKSPACE"/dist/*.zip | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
+          ls -l "$GITHUB_WORKSPACE/dist"
+
+      - name: Upload the zips as run artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.TAG }}
+          path: dist/*.zip
+
+      - name: Create or update the draft release
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ZIPS: ${{ steps.pkg.outputs.zips }}
+        run: |
+          printf 'Drehbank %s, built with the MPC Plugin SDK 1.1.\n\nMPC OS 3.10.1+: unzip the -mpc-sdk.zip and copy its folder into "VST2 Plugins" on a drive.\n' "$VERSION" > notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" $ZIPS --clobber
+            gh release edit "$TAG" --draft --target "$GITHUB_SHA" --title "Drehbank VST v$VERSION" --notes-file notes.md
+          else
+            gh release create "$TAG" $ZIPS --draft --target "$GITHUB_SHA" --title "Drehbank VST v$VERSION" --notes-file notes.md
+          fi
