@@ -1,0 +1,13 @@
+{
+  "name": "Drehbank",
+  "vendor": "lunarscraper",
+  "uid": "Drbk",
+  "version": 100,
+  "so": "drehbank.so",
+  "module": "module.json",
+  "layout": "layout.conf",
+  "title_font": "fonts/TitilliumWeb-SemiBold.ttf",
+  "effect": true,
+  "_comment": "Insert effect: dual-filter filterbank in the manner of the Sherman Filterbank 2, after Peter Geirnaert's SynthEdit study Freqrush Filterbank (drehbank_core.h). \"effect\": true makes gen_vst.py list it as an insert effect. vst.json/module.json only feed mpc-vst-plugins' tools/gen_vst.py for params.h + the skin. The plugin is drehbank_vst.cpp, built by this port's own build.sh. Force-Look skin (force_look.py as skin_post, as Rattler 1.1 / V-Filter 0.7).",
+  "skin_post": "force_look.py"
+}

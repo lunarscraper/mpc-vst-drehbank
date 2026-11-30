@@ -1,0 +1,319 @@
+{
+ "_comment": "Not a real Schwung module -- chain_params lists the VST parameters of drehbank_vst.cpp so mpc-vst-plugins' tools/gen_vst.py can generate params.h + the skin. Keys must match drehbank_vst.cpp (KEYS[]). Start values the plugin sets itself (start_values()). Only append, never reorder (params.lock).",
+ "chain_params": [
+  {
+   "key": "freq1",
+   "name": "Freq 1",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "key": "reso1",
+   "name": "Reso 1",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "key": "shape1",
+   "name": "Shape 1",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "key": "notch1",
+   "name": "Minus B 1",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "key": "freq2",
+   "name": "Freq 2",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "key": "reso2",
+   "name": "Reso 2",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "key": "shape2",
+   "name": "Shape 2",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "key": "notch2",
+   "name": "Minus B 2",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "key": "harm",
+   "name": "Harmonics",
+   "options": [
+    "FREE",
+    "EQUAL",
+    "x1.5",
+    "x2",
+    "x3",
+    "x4",
+    "x5",
+    "x6",
+    "x7",
+    "x8",
+    "x9",
+    "x16"
+   ]
+  },
+  {
+   "key": "route",
+   "name": "Routing",
+   "options": [
+    "SER",
+    "PAR"
+   ]
+  },
+  {
+   "key": "input",
+   "name": "Input",
+   "min": 0,
+   "max": 36
+  },
+  {
+   "key": "hiboost",
+   "name": "Hi Boost",
+   "options": [
+    "CUT",
+    "FLAT",
+    "BOOST"
+   ]
+  },
+  {
+   "key": "xmix",
+   "name": "X-Mix",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "key": "mix",
+   "name": "Mix",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "key": "output",
+   "name": "Output",
+   "min": -24,
+   "max": 12
+  },
+  {
+   "key": "stereo",
+   "name": "Stereo",
+   "options": [
+    "MONO",
+    "STEREO",
+    "SPLIT"
+   ]
+  },
+  {
+   "key": "vca",
+   "name": "Env VCA",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "key": "ctlch",
+   "name": "Control Ch",
+   "options": [
+    "OFF",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16"
+   ]
+  },
+  {
+   "key": "fmamt",
+   "name": "FM",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "key": "fmsrc",
+   "name": "FM Source",
+   "options": [
+    "INPUT",
+    "F1",
+    "NOISE"
+   ]
+  },
+  {
+   "key": "amamt",
+   "name": "AM",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "key": "amsrc",
+   "name": "AM Source",
+   "options": [
+    "LFO",
+    "F1",
+    "INPUT"
+   ]
+  },
+  {
+   "key": "envf1",
+   "name": "Env F1",
+   "min": -100,
+   "max": 100
+  },
+  {
+   "key": "envf2",
+   "name": "Env F2",
+   "min": -100,
+   "max": 100
+  },
+  {
+   "key": "lfof1",
+   "name": "LFO F1",
+   "min": -100,
+   "max": 100
+  },
+  {
+   "key": "lfof2",
+   "name": "LFO F2",
+   "min": -100,
+   "max": 100
+  },
+  {
+   "key": "lforate",
+   "name": "LFO Rate",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "key": "lfosync",
+   "name": "LFO Sync",
+   "options": [
+    "FREE",
+    "4 BAR",
+    "2 BAR",
+    "1 BAR",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/16",
+    "1/32",
+    "1/4T",
+    "1/8T",
+    "1/16T"
+   ]
+  },
+  {
+   "key": "lfoshape",
+   "name": "LFO Shape",
+   "options": [
+    "SINE",
+    "TRI",
+    "SAW",
+    "RAMP",
+    "SQUARE",
+    "S&H"
+   ]
+  },
+  {
+   "key": "lforet",
+   "name": "LFO Retrig",
+   "options": [
+    "OFF",
+    "ON"
+   ]
+  },
+  {
+   "key": "attack",
+   "name": "Attack",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "key": "decay",
+   "name": "Decay",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "key": "sustain",
+   "name": "Sustain",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "key": "release",
+   "name": "Release",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "key": "trig",
+   "name": "Trigger",
+   "options": [
+    "INPUT",
+    "MIDI",
+    "LFO",
+    "FOLLOW"
+   ]
+  },
+  {
+   "key": "sense",
+   "name": "Sense",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "key": "track",
+   "name": "Key Track",
+   "options": [
+    "OFF",
+    "HALF",
+    "FULL"
+   ]
+  },
+  {
+   "key": "slot",
+   "name": "Preset",
+   "min": 1,
+   "max": 32
+  },
+  {
+   "key": "load",
+   "name": "Load",
+   "access": "write"
+  },
+  {
+   "key": "save",
+   "name": "Save",
+   "access": "write"
+  },
+  {
+   "key": "drive",
+   "name": "Drive",
+   "min": 0,
+   "max": 30
+  }
+ ]
+}
